@@ -5,8 +5,6 @@
   <PropertyGroup>
     <__IsUniversalDevKitPublicPropsImported>true</__IsUniversalDevKitPublicPropsImported>
     <UniversalDevKitTargetOS Condition="'$(UniversalDevKitTargetOS)' == ''">Windows</UniversalDevKitTargetOS>
-    <OutDir>@REPOSITORY_ROOT@!artifacts\projects\$(Platform)\msbuild\$(MSBuildProjectName)\$(Configuration)\bin\</OutDir>
-    <IntDir>@REPOSITORY_ROOT@!artifacts\projects\$(Platform)\msbuild\$(MSBuildProjectName)\$(Configuration)\obj\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>

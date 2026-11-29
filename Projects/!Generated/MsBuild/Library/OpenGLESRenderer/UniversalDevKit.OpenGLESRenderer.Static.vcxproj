@@ -17,6 +17,8 @@
     <RootNamespace>universaldevkit</RootNamespace>
     <Keyword>Win32Proj</Keyword>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <OutDir Condition="'$(OutDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\..\!artifacts\projects\$(Platform)\msbuild\$(MSBuildProjectName)\$(Configuration)\bin\</OutDir>
+    <IntDir Condition="'$(IntDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\..\!artifacts\projects\$(Platform)\msbuild\$(MSBuildProjectName)\$(Configuration)\obj\</IntDir>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Label="Configuration">
@@ -27,6 +29,9 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="..\..\..\..\MsBuild\BuildLayout.props" />
+  <PropertyGroup>
+
+  </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
       <LanguageStandard>stdcpp20</LanguageStandard>

@@ -893,7 +893,6 @@ $exportTemplate = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '../Templates/
 if ($standalone) {
     $publicProps = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '../Templates/Public.props.in'))
     $publicProps = $publicProps.Replace('@VERSION_PROPS@', (EscapeXml (Get-ProjectToolsRelativeImport $Model $publicPropsPath $versionProps)))
-    $publicProps = $publicProps.Replace('@REPOSITORY_ROOT@', (EscapeXml (Get-UdkRepositoryPrefix $publicPropsPath)))
     $includeDirectory = (Split-Path -Parent (Split-Path -Parent $coreExportHeader)).Replace('\', '/')
     $publicProps = $publicProps.Replace('@GENERATED_INCLUDES@', (EscapeXml (Get-ProjectToolsRelativeImport $Model $publicPropsPath $includeDirectory)))
     AddGeneratedMetadata $publicPropsPath $publicProps

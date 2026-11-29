@@ -2,6 +2,23 @@ function ConvertTo-ProjectToolsXml([string]$Value) {
     return [Security.SecurityElement]::Escape($Value)
 }
 
+function Get-ProjectToolsNativeLayout($Model, [string]$Path) {
+    $root = Get-ProjectToolsRelativeImport $Model $Path '!artifacts/projects'
+    $directory = ConvertTo-ProjectToolsXml ($root + '\$(Platform)\msbuild\$(MSBuildProjectName)\$(Configuration)')
+    foreach ($name in 'OutDir', 'IntDir') {
+        $folder = if ($name -eq 'OutDir') { 'bin' } else { 'obj' }
+        '    <' + $name + ' Condition="''$(' + $name + ')'' == ''''">' + $directory + '\' + $folder + '\</' + $name + '>'
+    }
+}
+
+function Get-ProjectToolsNativeLayoutOverrides($Component) {
+    foreach ($property in $Component.msbuild.properties.PSObject.Properties) {
+        if ($property.Name -in @('OutDir', 'IntDir')) {
+            '    <' + $property.Name + '>' + (ConvertTo-ProjectToolsXml $property.Value) + '</' + $property.Name + '>'
+        }
+    }
+}
+
 function Get-ProjectToolsApplicationProperties($Component, [string[]]$Reserved, $Model, [string]$Path) {
     foreach ($property in $Component.msbuild.properties.PSObject.Properties) {
         if ($property.Name -notmatch '^[A-Za-z_][A-Za-z0-9_]*$' -or $property.Name -in $Reserved) {
@@ -130,6 +147,8 @@ function Get-ProjectToolsNativeProjectTemplate($Model, $Component, [string]$Path
         '    <' + $property.Name + '>' + (ConvertTo-ProjectToolsXml $property.Value) + '</' + $property.Name + '>' + $newline
     }
     return $template.Replace('@PROJECT_CONFIGURATIONS@', ($configurations -join $newline)).
+        Replace('@LAYOUT@', ((Get-ProjectToolsNativeLayout $Model $Path) -join $newline)).
+        Replace('@LAYOUT_OVERRIDES@', ((Get-ProjectToolsNativeLayoutOverrides $Component) -join $newline)).
         Replace('@NATIVE_PROPS@', ($imports -join $newline)).
         Replace('@SHARED_PROJECT@', (ConvertTo-ProjectToolsXml (Get-ProjectToolsRelativeFile $Model $Path $shared))).
         Replace('@DEPENDENCY_IMPORT@' + $newline, $dependencyImport).
@@ -237,12 +256,14 @@ function New-ProjectToolsApplicationProject($Model, $Component, [string]$Path, [
         CONFIGURATIONS = $configurations -join "`n"
         GUID = ([Guid]$Component.projectGuid).ToString('B').ToUpperInvariant()
         PROPERTIES = $properties -join "`n"
+        LAYOUT = (Get-ProjectToolsNativeLayout $Model $Path) -join "`n"
+        LAYOUT_OVERRIDES = (Get-ProjectToolsNativeLayoutOverrides $Component) -join "`n"
         PROPS = $props -join "`n"
         STANDARD = $standard
         SHARED = ConvertTo-ProjectToolsXml (Get-ProjectToolsRelativeImport $Model $Path $SharedPath)
         TARGETS = $targets -join "`n"
     }
-    return [regex]::Replace($template, '@([A-Z]+)@', {
+    return [regex]::Replace($template, '@([A-Z_]+)@', {
         param($match) $values[$match.Groups[1].Value]
     })
 }
