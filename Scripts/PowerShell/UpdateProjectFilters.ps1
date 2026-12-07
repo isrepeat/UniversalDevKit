@@ -43,7 +43,7 @@ foreach ($project in $projects) {
     $items = @{}
     $filters = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($node in $document.SelectNodes("/*[local-name()='Project']/*[local-name()='ItemGroup']/*[@Include]")) {
-        if ($node.LocalName -notin @('ClInclude', 'ClCompile', 'None', 'ResourceCompile', 'CustomBuild', 'Natvis')) {
+        if ($node.LocalName -notin @('ClInclude', 'ClCompile', 'Midl', 'None', 'ResourceCompile', 'CustomBuild', 'Natvis')) {
             continue
         }
         $include = $node.GetAttribute('Include')
