@@ -19,7 +19,6 @@
     <Error Condition="'$(UniversalDevKitRuntime)' != 'Static' and '$(UniversalDevKitRuntime)' != 'Dynamic'" Text="UniversalDevKitRuntime must be Static (MT) or Dynamic (MD)." />
     <Error Condition="'$(UniversalDevKitRuntime)' != 'Dynamic'" Text="UniversalDevKit.OpenGLESRenderer requires Dynamic CRT (MD/MDd); its dependency Diagnostic uses a shared C++ runtime." />
     <Error Condition="'$(__UniversalDevKitOpenGLESRendererHasBinaries)' == 'true' and '$(PlatformToolset)' != '$(__UniversalDevKitOpenGLESRendererExpectedToolset)'" Text="UniversalDevKit.OpenGLESRenderer: package requires toolset $(__UniversalDevKitOpenGLESRendererExpectedToolset)." />
-    <Error Condition="'$(__UniversalDevKitOpenGLESRendererHasBinaries)' == 'true' and '$(VCToolsVersion)' != '$(__UniversalDevKitOpenGLESRendererExpectedTools)'" Text="UniversalDevKit.OpenGLESRenderer: package requires MSVC tools $(__UniversalDevKitOpenGLESRendererExpectedTools)." />
     <Error Condition="'$(__UniversalDevKitOpenGLESRendererPackageRoot)' == ''" Text="UniversalDevKit package import is missing." />
 
   </Target>

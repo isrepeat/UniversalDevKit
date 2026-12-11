@@ -17,7 +17,7 @@ function ConvertTo-TestManifestXml($Value, [string]$Root) {
         runtimeDependencies='Dependency'; supportedPlatforms='Platform'; includeDirectories='IncludeDirectory'
         preprocessorDefinitions='PreprocessorDefinition'; linkLibraries='Library'
         contents='Content'; releaseDependencies='ReleaseDependency'; mappings='Mapping'; include='Include'
-        exclude='Exclude'; when='Delivery'; abis='Abi'; tasks='Task'; configurations='Configuration'
+        exclude='Exclude'; when='Delivery'; abis='Abi'; tasks='Task'; configurations='Configuration'; compilerVersions='CompilerVersion'
         noWarn='Warning'; supportedRuntimes='Runtime'; platforms='Platform'; nativeProps='Prop'
         props='Prop'; targets='Target'; variant='Variant'
         variants='Variant'; msbuildApplications='Application'; sourceSettings='SourceSetting'; files='File'; browseFiles='File'

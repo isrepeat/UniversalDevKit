@@ -17,6 +17,10 @@ try {
     & $tool -ManifestPath $manifest -Check
     $native = Join-Path $temporary 'Projects/!Generated/MsBuild/Library/HelloWorld.WinRT/HelloWorld.WinRT.vcxproj'
     $projection = Join-Path (Split-Path -Parent $native) 'HelloWorld.WinRT.Projection.csproj'
+    [xml]$nativeProject = Get-Content -LiteralPath $native -Raw
+    if ($nativeProject.SelectSingleNode("//*[local-name()='Target' and @Name='Restore']")) {
+        throw 'The generated native project must preserve the NuGet Restore target.'
+    }
     $app = Join-Path $temporary 'Projects/!Generated/MsBuild/Application/HelloWorld/HelloWorld.csproj'
     $export = [IO.File]::ReadAllText((Join-Path $temporary 'Projects/!Generated/Includes/UniversalDevKit/HelloWorld.Core/Export.g.h'))
     if (-not $export.Contains('UNIVERSALDEVKIT_HELLOWORLD_CORE_API') -or $export.Contains('UNIVERSALDEVKIT_HELLOWORLD.CORE')) { throw 'Invalid dotted export macro.' }

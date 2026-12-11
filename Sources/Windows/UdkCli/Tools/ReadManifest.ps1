@@ -331,7 +331,7 @@ function ConvertFrom-UdkManifestXml([System.Xml.XmlElement]$Root) {
         PreprocessorDefinitions = 'PreprocessorDefinition'; LinkLibraries = 'Library'
         ProjectNames = 'ProjectNameRule'; Contents = 'Content'; ReleaseDependencies = 'ReleaseDependency'
         Mappings = 'Mapping'; Include = 'Path'; Exclude = 'Path'; When = 'Delivery'
-        Abis = 'Abi'; Tasks = 'Task'; Configurations = 'Configuration'; NoWarn = 'Warning'
+        Abis = 'Abi'; Tasks = 'Task'; Configurations = 'Configuration'; NoWarn = 'Warning'; CompilerVersions = 'CompilerVersion'
         SupportedRuntimes = 'Runtime'; Components = 'Component'; Includes = 'Include'; Excludes = 'Exclude'
         Platforms = 'Platform'; NativeProps = 'Prop'
         ProjectDirectory = 'ProjectDirectoryRule'; SolutionFolder = 'SolutionFolderRule'
@@ -343,7 +343,7 @@ function ConvertFrom-UdkManifestXml([System.Xml.XmlElement]$Root) {
         ProjectNames = 'ProjectName'; ProjectDirectory = 'Rule'; SolutionFolder = 'Rule'
     }
     $compactLists = @(
-        'Abis', 'Configurations', 'Deliveries', 'DynamicDefinitions', 'LinkLibraries', 'NoWarn', 'Platforms',
+        'Abis', 'CompilerVersions', 'Configurations', 'Deliveries', 'DynamicDefinitions', 'LinkLibraries', 'NoWarn', 'Platforms',
         'PreprocessorDefinitions', 'SupportedPlatforms', 'SupportedRuntimes', 'Tasks', 'Variants', 'When'
     )
     function SplitList([string]$Value, [string]$Field, [char]$Separator = ';') {

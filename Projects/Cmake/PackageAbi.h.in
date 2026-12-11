@@ -2,8 +2,8 @@
 #pragma once
 #include <yvals.h>
 
-#if _MSC_VER != @MSVC_VERSION@
-#error UniversalDevKit package compiler generation mismatch
+#if !(@udkMsvcGuard@)
+#error UniversalDevKit package compiler version mismatch
 #endif
 
 #if $<STREQUAL:@udkPackageRuntime@,Dynamic>

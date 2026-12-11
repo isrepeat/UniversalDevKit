@@ -118,7 +118,7 @@ function Add-ProjectToolsWinRTPlan($Model, $Plan, $Projects) {
 @RUNTIMEPROJECTS@
   </ItemGroup>
   <Import Project="$(__UniversalDevKitCppWinRT).targets" Condition="Exists('$(__UniversalDevKitCppWinRT).targets')" />
-  <Target Name="Restore">
+  <Target Name="__UniversalDevKitRestoreManifestTasks" BeforeTargets="Restore">
     <MSBuild Projects="@TASKPROJECT@" Targets="Restore" Properties="Configuration=$(Configuration)" RemoveProperties="Platform;RuntimeIdentifier;SelfContained" />
   </Target>
   <Target Name="__UniversalDevKitVerifyCppWinRT" BeforeTargets="PrepareForBuild">

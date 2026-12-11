@@ -19,7 +19,6 @@
     <Error Condition="'$(UniversalDevKitRuntime)' != 'Static' and '$(UniversalDevKitRuntime)' != 'Dynamic'" Text="UniversalDevKitRuntime must be Static (MT) or Dynamic (MD)." />
     <Error Condition="'$(UniversalDevKitRuntime)' != 'Dynamic'" Text="UniversalDevKit.XamlRuntime requires Dynamic CRT (MD/MDd); its dependency Diagnostic uses a shared C++ runtime." />
     <Error Condition="'$(__UniversalDevKitXamlRuntimeHasBinaries)' == 'true' and '$(PlatformToolset)' != '$(__UniversalDevKitXamlRuntimeExpectedToolset)'" Text="UniversalDevKit.XamlRuntime: package requires toolset $(__UniversalDevKitXamlRuntimeExpectedToolset)." />
-    <Error Condition="'$(__UniversalDevKitXamlRuntimeHasBinaries)' == 'true' and '$(VCToolsVersion)' != '$(__UniversalDevKitXamlRuntimeExpectedTools)'" Text="UniversalDevKit.XamlRuntime: package requires MSVC tools $(__UniversalDevKitXamlRuntimeExpectedTools)." />
     <Error Condition="'$(__UniversalDevKitXamlRuntimePackageRoot)' == ''" Text="UniversalDevKit package import is missing." />
 
   </Target>

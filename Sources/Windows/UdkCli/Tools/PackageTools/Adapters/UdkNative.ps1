@@ -219,6 +219,17 @@ function Invoke-UdkNativeProject($Project, $Context) {
                 $dependencyArguments += '-UudkAngle*'
             }
             $build = Join-Path $output "build/$runtime"
+            if ($Project.PSObject.Properties['compilerVersions']) {
+                if ($Project.compilerVersions -isnot [array] -or !$Project.compilerVersions.Count) {
+                    throw 'compilerVersions must be a nonempty array.'
+                }
+                # Read JSON through a file to preserve quotes across native argument passing.
+                $rulesPath = Join-Path $output 'compiler-versions.json'
+                WriteGenerated $rulesPath (ConvertTo-Json -InputObject $Project.compilerVersions -Compress)
+                $dependencyArguments += "-DUniversalDevKit_COMPILER_VERSIONS_FILE=$rulesPath"
+            } else {
+                $dependencyArguments += '-UUniversalDevKit_COMPILER_VERSIONS_FILE'
+            }
             $install = Reset-UdkArtifactDirectory -Root $output -Path (Join-Path $output "install/$runtime")
             RunCMake (@('-S', $repository, '-B', $build, '-G', $Generator, '-A', 'x64', '-DCMAKE_CONFIGURATION_TYPES=Debug;Release', '-DUniversalDevKit_ENFORCE_RELEASE_POLICY=ON', "-DUniversalDevKitRuntime=$runtime", "-DCMAKE_INSTALL_PREFIX=$install", ('-DUniversalDevKit_COMPONENTS=' + ($runtimeComponents -join ';'))) + $dependencyArguments)
             foreach ($configuration in @('Debug', 'Release')) {
@@ -259,11 +270,6 @@ function Invoke-UdkNativeProject($Project, $Context) {
         # Check compiler and toolset versions. The tools version may differ from the cl.exe version.
         $toolset = $records[0].Metadata.toolset
         $compiler = $records[0].Metadata.compilerVersion
-        $cache = Get-Content (Join-Path $output 'build/Dynamic/CMakeCache.txt') -Raw
-        $vcTools = [regex]::Match($cache, '/MSVC/([^/]+)/bin/').Groups[1].Value
-        if ($hasBinaries -and -not $vcTools) {
-            throw 'Cannot determine actual VCToolsVersion.'
-        }
         foreach ($record in $records) {
             if (-not @($record.Metadata.components).Count) {
                 continue
@@ -336,10 +342,6 @@ function Invoke-UdkNativeProject($Project, $Context) {
                     if ($componentHasBinaries) {
                         # Forced includes check the build settings of each source file.
                         Copy-Item -LiteralPath (Join-Path $record.Install "lib/cmake/UniversalDevKit/UniversalDevKit.Abi-$configuration.g.h") -Destination (Join-Path $destination 'Abi.g.h')
-                        $compilerParts = $compiler -split '\.'
-                        $fullCompiler = $compilerParts[0] + $compilerParts[1] + $compilerParts[2]
-                        $abiText = Get-Content (Join-Path $destination 'Abi.g.h') -Raw
-                        WriteGenerated (Join-Path $destination 'Abi.g.h') ($abiText.TrimEnd() + "`n#if _MSC_FULL_VER != $fullCompiler`n#error UniversalDevKit package exact compiler mismatch`n#endif")
                     }
                     $definitions = (@($graph.DefinitionComponents | ForEach-Object {
                         'UNIVERSALDEVKIT_' + $_.Replace('.', '_').ToUpperInvariant() + '_DYNAMIC'
@@ -453,10 +455,6 @@ function Invoke-UdkNativeProject($Project, $Context) {
                     @{
                         Key = 'ExpectedToolset'
                         Value = $toolset
-                    },
-                    @{
-                        Key = 'ExpectedTools'
-                        Value = $vcTools
                     }
             )) {
                 $key = '__UniversalDevKit' + $component + $pair.Key

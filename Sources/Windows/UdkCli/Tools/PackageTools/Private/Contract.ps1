@@ -283,7 +283,7 @@ function Get-UdkPackagePlan([string]$RepositoryPath, [string]$PackagePath, [stri
                 @('sourceDirectory','generator','architecture','configurations','parallel','variables','preparation')
             }
             'udk-native' {
-                @('component','cmakeGeneratorWindows')
+                @('component','cmakeGeneratorWindows','compilerVersions')
             }
             'udk-prefab' {
                 @('component','configuration','abis','apiLevel','toolchain')
@@ -427,7 +427,7 @@ function Get-UdkPackagePlan([string]$RepositoryPath, [string]$PackagePath, [stri
             [void](Resolve-UdkManifestPath (Join-Path $root 'Components'))
         }
         if ($project.adapter -in @('udk-native','udk-prefab')) {
-            Assert-UdkFields $project ($common + $specific) $specific $projectPath
+            Assert-UdkFields $project ($common + $specific) @($specific | Where-Object { $_ -ne 'compilerVersions' }) $projectPath
             Assert-UdkBuildName $project.component
             [void](Resolve-UdkManifestPath (Join-Path $root 'Components'))
             if ($project.adapter -eq 'udk-prefab') {

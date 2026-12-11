@@ -18,7 +18,6 @@
     <Error Condition="!$([System.String]::Copy(';$(__UniversalDevKitHeaderProbeValidModes);').Contains(';$(UniversalDevKitHeaderProbeLinkage);'))" Text="UniversalDevKit.HeaderProbe: unsupported linkage." />
     <Error Condition="'$(UniversalDevKitRuntime)' != 'Static' and '$(UniversalDevKitRuntime)' != 'Dynamic'" Text="UniversalDevKitRuntime must be Static (MT) or Dynamic (MD)." />
     <Error Condition="'$(__UniversalDevKitHeaderProbeHasBinaries)' == 'true' and '$(PlatformToolset)' != '$(__UniversalDevKitHeaderProbeExpectedToolset)'" Text="UniversalDevKit.HeaderProbe: package requires toolset $(__UniversalDevKitHeaderProbeExpectedToolset)." />
-    <Error Condition="'$(__UniversalDevKitHeaderProbeHasBinaries)' == 'true' and '$(VCToolsVersion)' != '$(__UniversalDevKitHeaderProbeExpectedTools)'" Text="UniversalDevKit.HeaderProbe: package requires MSVC tools $(__UniversalDevKitHeaderProbeExpectedTools)." />
     <Error Condition="'$(__UniversalDevKitHeaderProbePackageRoot)' == ''" Text="UniversalDevKit package import is missing." />
 
   </Target>
