@@ -23,7 +23,7 @@
     <SuppressDependenciesWhenPacking>false</SuppressDependenciesWhenPacking>
     <UniversalDevKitWinRTPackagePlatforms Condition="'$(UniversalDevKitWinRTPackagePlatforms)' == ''">@PLATFORMS@</UniversalDevKitWinRTPackagePlatforms>
   </PropertyGroup>
-  <ItemGroup>
+@PROJECTIONIMPORT@  <ItemGroup>
     <PackageReference Include="Microsoft.Windows.CsWinRT" Version="2.3.1" PrivateAssets="build;buildTransitive;analyzers;contentfiles" />
     <ProjectReference Include="@NATIVE@" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
     <ProjectReference Include="@TASKPROJECT@" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="Platform;RuntimeIdentifier;SelfContained" />

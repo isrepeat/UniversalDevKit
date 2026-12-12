@@ -154,7 +154,13 @@ function Add-ProjectToolsWinRTPlan($Model, $Plan, $Projects) {
             '    <ProjectReference Include="' + (ConvertTo-ProjectToolsXml (Get-ProjectToolsRelativeImport $Model $projection $dependencyProjection)) + '" />'
             '    <__UniversalDevKitMetadataProject Include="' + (ConvertTo-ProjectToolsXml (Get-ProjectToolsRelativeImport $Model $projection $dependencyNative)) + '" />'
         }) -join "`n"
+        $projectionImport = ''
+        if ($component.projection.msbuildProps) {
+            $relativeProps = Get-ProjectToolsRelativeImport $Model $projection $component.projection.msbuildProps
+            $projectionImport = '  <Import Project="' + (ConvertTo-ProjectToolsXml $relativeProps) + '" />' + "`n"
+        }
         $values = @{
+            PROJECTIONIMPORT = $projectionImport
             FRAMEWORK = $component.projection.targetFramework; ASSEMBLY = $component.projection.assemblyName
             COMPONENT = $component.name; ARTIFACTS = Get-ProjectToolsWinRTArtifactRoot $Model $projection $component.name
             NATIVE = Get-ProjectToolsRelativeImport $Model $projection $native

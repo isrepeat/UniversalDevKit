@@ -29,6 +29,15 @@ ProjectTools поддерживает цепочку `C# winui → C++ winrt →
 
 WinRT-компонент всегда собирается как DynamicLibrary. `Projection` задаёт имя отдельной .NET-сборки и её Windows TargetFramework. Имя проекции должно отличаться от имени native DLL. `RootNamespace` компонента совпадает с его именем. IDL описывает классы этого namespace; реализация и IDL остаются пользовательскими исходниками.
 
+Для подключения настроек только к C#-проекции укажите один необязательный файл `.props` внутри `Projection`. Путь задаётся от корня репозитория. Генератор проверяет наличие файла и добавляет относительный импорт после основных свойств проекции. Настройки нативного проекта по-прежнему задаются через `Extension`.
+
+```xml
+<Projection assemblyName="HelloWorld.WinRT.Projection"
+            targetFramework="net10.0-windows10.0.26100.0">
+    <Files.Input role="msbuild-props">Sources/WinRT/Projection.props</Files.Input>
+</Projection>
+```
+
 ```xml
 <Component name="HelloWorld">
   <Projects>

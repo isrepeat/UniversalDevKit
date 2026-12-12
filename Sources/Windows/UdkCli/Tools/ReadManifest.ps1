@@ -610,7 +610,7 @@ function Convert-UdkManifestShorthand([System.Xml.XmlElement]$Root) {
         $extension.SetAttribute('backend', $extension.GetAttribute('buildSystem'))
         $extension.RemoveAttribute('buildSystem')
     }
-    foreach ($owner in @($Root) + @($Root.SelectNodes('Projects/Project|Extension|Projects/Project/Extension|Projects/Project/Extension/ConsumerIntegration'))) {
+    foreach ($owner in @($Root) + @($Root.SelectNodes('Projects/Project|Projects/Project/Projection|Extension|Projects/Project/Extension|Projects/Project/Extension/ConsumerIntegration'))) {
         $inputs = @($owner.SelectNodes('Files.Input'))
         if (-not $inputs.Count) { continue }
         if ($owner.SelectSingleNode('Files')) { throw 'Use either Files or Files.Input in the same block.' }
@@ -623,6 +623,19 @@ function Convert-UdkManifestShorthand([System.Xml.XmlElement]$Root) {
             [void]$files.AppendChild($inputFile)
             [void]$owner.RemoveChild($entry)
         }
+    }
+    foreach ($projection in $Root.SelectNodes('Projects/Project/Projection')) {
+        $files = $projection.SelectSingleNode('Files')
+        if (-not $files) { continue }
+        $inputFile = $files.SelectSingleNode('Input')
+        if ($projection.SelectNodes('*').Count -ne 1 -or $projection.HasAttribute('msbuildProps') -or
+            $files.Attributes.Count -or $files.SelectNodes('*').Count -ne 1 -or $files.SelectSingleNode('text()[normalize-space()]') -or
+            -not $inputFile -or $inputFile.Attributes.Count -ne 1 -or $inputFile.GetAttribute('role') -cne 'msbuild-props' -or
+            $inputFile.SelectSingleNode('*') -or -not $inputFile.InnerText.Trim()) {
+            throw 'Expected one Projection input with role msbuild-props.'
+        }
+        $projection.SetAttribute('msbuildProps', $inputFile.InnerText.Trim())
+        [void]$projection.RemoveChild($files)
     }
     foreach ($project in $Root.SelectNodes('Projects/Project')) {
         foreach ($extension in $project.SelectNodes('Extension')) {

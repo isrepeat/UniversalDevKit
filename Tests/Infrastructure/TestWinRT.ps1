@@ -29,6 +29,30 @@ try {
     [xml]$projectionXml = Get-Content -LiteralPath $projection -Raw
     if ($projectionXml.SelectSingleNode('/Project/PropertyGroup/Platforms').InnerText -cne 'x64') { throw 'Projection platforms do not match the solution.' }
     if ($projectionXml.SelectSingleNode('/Project/PropertyGroup/PlatformTarget').InnerText -cne 'AnyCPU') { throw 'The managed projection must remain architecture-neutral.' }
+    $descriptionPath = Join-Path $temporary 'WinRT.xml'
+    [xml]$description = Get-Content -LiteralPath $descriptionPath -Raw
+    $propsInput = $description.CreateElement('Files.Input')
+    $propsInput.SetAttribute('role', 'msbuild-props')
+    $propsInput.InnerText = 'Sources/WinRT/Projection.props'
+    [void]$description.SelectSingleNode('//Project/Projection').AppendChild($propsInput)
+    $description.Save($descriptionPath)
+    try {
+        & $tool -ManifestPath $manifest
+        throw 'Missing projection props were accepted.'
+    } catch {
+        if ($_.Exception.Message -notlike '*Invalid WinRT projection MSBuild props file*') { throw }
+    }
+    [IO.File]::WriteAllText((Join-Path $temporary $propsInput.InnerText), '<Project />')
+    & $tool -ManifestPath $manifest
+    & $tool -ManifestPath $manifest -Check
+    [xml]$withProps = Get-Content -LiteralPath $projection -Raw
+    $imports = $withProps.SelectNodes('/Project/Import[contains(@Project,"Projection.props")]')
+    if ($imports.Count -ne 1 -or [IO.File]::ReadAllText($native).Contains('Projection.props')) {
+        throw 'Projection props must be imported once and only by the projection.'
+    }
+    Copy-Item -LiteralPath (Join-Path $repository 'Tests/Fixtures/WinRT/WinRT.xml') -Destination $descriptionPath
+    & $tool -ManifestPath $manifest
+    if ([IO.File]::ReadAllText($projection).Contains('Projection.props')) { throw 'Stale projection import.' }
     & $tool -ManifestPath $manifest -Clean
     if (Test-Path -LiteralPath $projection) { throw 'Cleanup left the generated projection project.' }
     if (-not (Test-Path -LiteralPath (Join-Path $temporary 'Sources/WinRT/Greeter.idl'))) { throw 'Cleanup removed an IDL source.' }

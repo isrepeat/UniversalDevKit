@@ -729,8 +729,15 @@ function Read-ProjectToolsModel([string]$ManifestPath) {
             if ($component.projection.assemblyName -cnotmatch '^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*$' -or
                 $component.projection.assemblyName -eq $component.name -or
                 $component.projection.targetFramework -cnotmatch '^net[0-9]+\.[0-9]+-windows10\.0\.[0-9]+\.0$' -or
-                @($component.projection.PSObject.Properties.Name | Where-Object { $_ -cnotin @('assemblyName', 'targetFramework') }).Count) {
+                @($component.projection.PSObject.Properties.Name | Where-Object { $_ -cnotin @('assemblyName', 'targetFramework', 'msbuildProps') }).Count) {
                 throw "WinRT requires projection.assemblyName and a Windows projection.targetFramework: $include"
+            }
+            if ($component.projection.PSObject.Properties['msbuildProps']) {
+                $propsPath = $component.projection.msbuildProps
+                if ($propsPath -isnot [string] -or $propsPath -match '[*?]' -or -not $propsPath.EndsWith('.props', [StringComparison]::Ordinal) -or
+                    -not (Test-Path -LiteralPath (Resolve-ProjectToolsPath $root $propsPath) -PathType Leaf)) {
+                    throw "Invalid WinRT projection MSBuild props file: $include"
+                }
             }
             if ($component.msbuild.properties.RootNamespace -and $component.msbuild.properties.RootNamespace -cne $component.name) {
                 throw "WinRT RootNamespace must match the component name: $include"
